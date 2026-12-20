@@ -1,4 +1,3 @@
-// null keeps all data in this browser. Set only to a *separate* Firebase test project.
 export const stagingFirebase = {
   apiKey: "AIzaSyCNQK1jVrfICnQjRuP_RlQTs0eg196lf8w",
   authDomain: "medtester-v1.firebaseapp.com",
