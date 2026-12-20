@@ -9,6 +9,10 @@
 <section class="card"><h2>النقاش داخل التطبيق</h2><p class="muted">إذا طفيته هنا، توقف القراءة والكتابة لهذا الاختصاص حتى لو المستخدم مشغّله عنده.</p>
 <form id="discussion-settings"><label>الاختصاص<select name="app"><option value="family">طب الأسرة</option><option value="oncology">الأورام</option></select></label>
 <label class="check"><input type="checkbox" name="enabled"> السماح بالنقاش لهذا الاختصاص</label><button>حفظ إعداد النقاش</button><p id="discussion-save-status" role="status"></p></form></section>
+<section class="card" id="discussion-archive" hidden><h2>كل النقاشات حسب الاختصاص</h2>
+<label>الاختصاص<select id="archive-product"><option value="oncology">الأورام</option><option value="family">طب الأسرة</option></select></label>
+<div class="actions"><button id="archive-load" type="button">عرض النقاشات</button><button id="archive-back" type="button" class="outline" hidden>رجوع للقائمة</button></div>
+<p id="archive-status" role="status"></p><div id="archive-results"></div><button id="archive-more" type="button" class="outline" hidden>عرض المزيد</button></section>
 <section class="card"><h2>الأسعار ووسيلة التحويل</h2>
 <form id="settings"><label>التطبيق<select name="app"><option value="family">طب الأسرة</option><option value="oncology">الأورام</option></select></label>
 <div class="prices"><label>شهر (د.ع)<input name="m1" type="number" min="0" max="10000000" required></label><label>٦ أشهر (د.ع)<input name="m6" type="number" min="0" max="10000000" required></label><label>سنة (د.ع)<input name="m12" type="number" min="0" max="10000000" required></label></div>
