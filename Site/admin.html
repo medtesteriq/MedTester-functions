@@ -1,0 +1,22 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MedTester | الإدارة</title><link rel="stylesheet" href="style.css"><script type="module" src="admin.js"></script></head><body>
+<header><a class="brand" href="./">Med<span>Tester</span></a><a href="./">صفحة الاشتراكات</a></header>
+<main><div class="banner" id="banner" hidden>لوحة معاينة محلية. الحسابات والوصولات هنا تجريبية فقط.</div>
+<div class="row"><div><p class="eyebrow">MedTester / الإدارة</p><h1>إدارة الاشتراكات.</h1></div><button class="outline" id="logout" hidden>تسجيل الخروج</button></div>
+<form class="card access" id="login"><label>بريد الإدارة<input name="email" type="email" dir="ltr" autocomplete="username"></label><label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password"></label><button>دخول الإدارة</button><button type="button" class="outline" id="demo-login" hidden>دخول المعاينة</button></form>
+<p class="status" id="status" role="status"></p>
+<div id="panel" hidden>
+<section class="card"><div class="row"><h2>طلبات التفعيل</h2><label class="compact">الحالة<select id="filter"><option value="pending">قيد المراجعة</option><option value="all">كل الطلبات</option><option value="approved">مقبول</option><option value="rejected">مرفوض</option></select></label><button class="outline" id="refresh">تحديث</button></div><div id="orders"></div></section>
+<section class="card"><h2>النقاش داخل التطبيق</h2><p class="muted">إذا طفيته هنا، توقف القراءة والكتابة لهذا الاختصاص حتى لو المستخدم مشغّله عنده.</p>
+<form id="discussion-settings"><label>الاختصاص<select name="app"><option value="family">طب الأسرة</option><option value="oncology">الأورام</option></select></label>
+<label class="check"><input type="checkbox" name="enabled"> السماح بالنقاش لهذا الاختصاص</label><button>حفظ إعداد النقاش</button><p id="discussion-save-status" role="status"></p></form></section>
+<section class="card"><h2>الأسعار ووسيلة التحويل</h2>
+<form id="settings"><label>التطبيق<select name="app"><option value="family">طب الأسرة</option><option value="oncology">الأورام</option></select></label>
+<div class="prices"><label>شهر (د.ع)<input name="m1" type="number" min="0" max="10000000" required></label><label>٦ أشهر (د.ع)<input name="m6" type="number" min="0" max="10000000" required></label><label>سنة (د.ع)<input name="m12" type="number" min="0" max="10000000" required></label></div>
+<p class="hint">صفر يعني الخطة غير متاحة للطلب.</p>
+<div class="prices"><label>اسم المحفظة أو المصرف<input name="provider" maxlength="70"></label><label>رقم الحساب أو المحفظة (مثل كي كارد)<input name="wallet" dir="ltr" maxlength="80"></label></div>
+<div class="row"><label class="check"><input name="showWallet" type="checkbox"> إظهار رقم الحساب أو المحفظة للزبون</label><label class="check"><input name="showQR" type="checkbox"> إظهار QR للزبون</label></div>
+<label>QR التحويل (صورة من مزوّد الدفع)<input name="qr" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<img id="qr-preview" alt="رمز التحويل الحالي" class="preview" hidden><label class="check"><input name="removeQR" type="checkbox"> حذف QR الحالي</label>
+<button>حفظ الإعدادات</button><p id="save-status" role="status"></p></form></section></div></main>
+<dialog id="receipt"><div class="row"><h2>وصل التحويل</h2><form method="dialog"><button class="outline">إغلاق</button></form></div><img alt="وصل التحويل" class="receipt"></dialog>
+<footer>MedTester · إدارة الاشتراكات</footer></body></html>
