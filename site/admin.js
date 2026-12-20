@@ -47,13 +47,54 @@ async function orders(){
   article.append(action);list.append(article);
  }
 }
+const archive=$('discussion-archive'), archiveResults=$('archive-results'), archiveStatus=$('archive-status'), archiveMore=$('archive-more');
+let archiveId=null,archiveCursor=null,archiveGeneration=0;
+const archiveSeen=new Set();
+const displayKey=k=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)));}catch{return k;}};
+function resetArchive(){
+ archiveGeneration++;archiveId=archiveCursor=null;archiveSeen.clear();archive.hidden=true;archiveResults.replaceChildren();archiveStatus.textContent='';archiveMore.hidden=true;$('archive-back').hidden=true;
+}
+async function browseArchive(thread=null,append=false){
+ const generation=++archiveGeneration,p=$('archive-product').value;
+ archiveId=thread;
+ if(!append){archiveCursor=null;archiveSeen.clear();archiveResults.replaceChildren();}
+ $('archive-back').hidden=!thread;archiveMore.hidden=true;
+ status(archiveStatus,'جاري التحميل…');
+ try{
+  const data=await api.adminDiscussion(p,thread,archiveCursor);
+  if(generation!==archiveGeneration)return;
+  const fragment=document.createDocumentFragment();
+  if(thread){
+   if(!append)fragment.append(el('h3','نقاش السؤال '+displayKey(thread)));
+   for(const reply of data.posts||[]){
+    const card=el('article','','order');
+    card.append(el('strong',reply.name||'مستخدم'),el('p',reply.text||''),el('small',reply.createdAt?date(Date.parse(reply.createdAt)):''));fragment.append(card);
+   }
+  }else{
+   for(const row of data.threads||[]){
+    if(archiveSeen.has(row.key))continue;archiveSeen.add(row.key);
+    const button=el('button','السؤال '+displayKey(row.key),'outline');
+    button.type='button';button.onclick=()=>browseArchive(row.key);
+    const card=el('article','','order');card.append(button);fragment.append(card);
+   }
+  }
+  archiveResults.append(fragment);
+  archiveCursor=data.cursor||null;archiveMore.hidden=!archiveCursor;
+  status(archiveStatus,archiveResults.querySelector('article')?'':thread?'ماكو ردود بهذا النقاش.':'ماكو نقاشات بهذا الاختصاص.');
+ }catch(e){if(generation===archiveGeneration){archiveMore.hidden=!archiveCursor;status(archiveStatus,readable(e),true);}}
+}
+$('archive-load').onclick=()=>browseArchive();
+$('archive-back').onclick=()=>browseArchive();
+$('archive-more').onclick=()=>browseArchive(archiveId,true);
+$('archive-product').onchange=()=>browseArchive();
+
 async function openPanel(){
- $('panel').hidden=false;login.hidden=true;$('logout').hidden=false;
+ $('panel').hidden=false;archive.hidden=api.demo;login.hidden=true;$('logout').hidden=false;
  await Promise.all([config(),orders(),loadDiscussion()]);
 }
 login.onsubmit=async e=>{e.preventDefault();try{await api.adminLogin(login.elements.email.value.trim(),login.elements.password.value);await openPanel();}catch(err){status(info,readable(err),true);}finally{login.elements.password.value='';}};
 $('demo-login').onclick=async()=>{try{await api.demoAdmin();await openPanel();}catch(e){status(info,readable(e),true);}};
-$('logout').onclick=async()=>{await api.logout();$('panel').hidden=true;login.hidden=false;$('logout').hidden=true;$('orders').replaceChildren();status(info,'تم تسجيل الخروج.');};
+$('logout').onclick=async()=>{await api.logout();resetArchive();$('panel').hidden=true;login.hidden=false;$('logout').hidden=true;$('orders').replaceChildren();status(info,'تم تسجيل الخروج.');};
 for(const k of ['filter','refresh'])$(k).addEventListener(k==='filter'?'change':'click',()=>orders().catch(e=>status(info,readable(e),true)));
 s.elements.app.onchange=()=>config().catch(e=>status($('save-status'),readable(e),true));
 s.onsubmit=async e=>{
