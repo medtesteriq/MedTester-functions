@@ -65,6 +65,20 @@ async function makeFirebase(config){
        if (!keepSession) await H.signOut(auth);
      }
    },
+  adminDiscussion:async (product, thread, cursor) => {
+   if(!Object.hasOwn(PRODUCTS,product))throw Error('اختصاص غير صالح.');
+   const u=signed(), {claims,token}=await H.getIdTokenResult(u);
+   if(!u.emailVerified||claims.medtesterAdmin!==true)throw Error('دخول الإدارة مطلوب.');
+   const q=new URLSearchParams();
+   if(thread)q.set('key',thread);
+   if(cursor)q.set('cursor',cursor);
+   const r=await fetch('/api/discussion/'+product+'/'+(thread?'admin-posts':'admin-threads')+'?'+q,{
+    headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error'
+   });
+   if(r.status===403)throw Error('ما عندك صلاحية لقراءة النقاشات.');
+   if(!r.ok)throw Error('تعذّر تحميل النقاشات. جرّب تحديث القائمة.');
+   return r.json();
+  },
   logout:()=>H.signOut(auth),
   reset:email=>H.sendPasswordResetEmail(auth,email),
   getConfig:async p=>row(await F.getDoc(plan(p)))||blank,
