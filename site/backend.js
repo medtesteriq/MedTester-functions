@@ -47,7 +47,24 @@ async function makeFirebase(config){
   demo:false,current:user,
   login:async (email,pw)=> (await H.signInWithEmailAndPassword(auth,email,pw)).user,
   register:async(email,pw)=>{const u=(await H.createUserWithEmailAndPassword(auth,email,pw)).user;await H.sendEmailVerification(u);return u;},
-  adminLogin:async(email,pw)=>{const u=(await H.signInWithEmailAndPassword(auth,email,pw)).user;const r=await H.getIdTokenResult(u,true);if(r.claims.medtesterAdmin!==true||!u.emailVerified){await H.signOut(auth);throw Error('هذا الحساب ليس حساب إدارة معتمداً.');}return u;},
+   adminLogin: async (email, pw) => {
+     const u = (await H.signInWithEmailAndPassword(auth, email, pw)).user;
+     let keepSession = false;
+     try {
+       const {claims} = await H.getIdTokenResult(u, true);
+       if (claims.medtesterAdmin !== true) throw Error('صلاحية الأدمن غير موجودة لهذا الحساب.');
+       if (!u.emailVerified) {
+         if (!window.confirm('تريد نرسل رابط توثيق البريد؟')) throw Error('وثّق البريد أولاً حتى تدخل للإدارة.');
+         try { await H.sendEmailVerification(u); }
+         catch { throw Error('ما تم إرسال الرابط. انتظر شوي وجرّب مرة ثانية.'); }
+         throw Error('انرسل رابط التوثيق. افتحه من Gmail، بعدها سجّل دخول مرة ثانية.');
+       }
+       keepSession = true;
+       return u;
+     } finally {
+       if (!keepSession) await H.signOut(auth);
+     }
+   },
   logout:()=>H.signOut(auth),
   reset:email=>H.sendPasswordResetEmail(auth,email),
   getConfig:async p=>row(await F.getDoc(plan(p)))||blank,
