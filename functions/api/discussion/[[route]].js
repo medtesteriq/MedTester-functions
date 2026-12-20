@@ -42,15 +42,67 @@ export async function onRequest({request,env,params}){
   if(flag.status!==404&&!flag.ok)return response(503,{error:'service_unavailable'});
   const enabled=flag.ok&&field(await flag.json(),'enabled')?.booleanValue===true;
   if(q==='settings'&&method==='GET')return response(200,{enabled});
-  if(!enabled)return response(409,{error:'discussion_disabled'});
+  const adminRoute=q==='admin-threads'||q==='admin-posts';
+  if(!enabled&&!adminRoute)return response(409,{error:'discussion_disabled'});
   if(!/^Bearer [A-Za-z0-9_.-]{40,12000}$/.test(auth))return denied();
+  const args=new URL(request.url).searchParams;
+  const postData=d=>({id:d.name.split('/').pop(),name:plain(d,'name'),text:plain(d,'text'),createdAt:field(d,'createdAt')?.timestampValue||null});
+  async function page(path,params={}){
+   const next=args.get('cursor');
+   if(next&&next.length>1500)return response(400,{error:'invalid_cursor'});
+   const query=new URLSearchParams({pageSize:'30',...params});
+   if(next)query.set('pageToken',next);
+   const r=await fetch(base+'/'+path+'?'+query,{headers:opts(auth)});
+   if(r.status===401||r.status===403)return denied();
+   if(r.status===400)return response(400,{error:'invalid_cursor'});
+   if(!r.ok)return response(503,{error:'service_unavailable'});
+   return await r.json();
+  }
+  if(adminRoute||q==='mine'){
+   if(method!=='GET')return response(405,{error:'method'});
+   if(q==='admin-threads'){
+    const prefix=db+'/mt_discussions/'+p+'/threads/';
+    const parse=name=>{
+     if(typeof name!=='string'||!name.startsWith(prefix))return null;
+     const [key,kind,post,...rest]=name.slice(prefix.length).split('/');
+     return kind==='posts'&&!rest.length&&safePart(key)&&safePart(post)?key:null;
+    };
+    const cursor=args.get('cursor');
+    if(cursor&&!parse(cursor))return response(400,{error:'invalid_cursor'});
+    const query={from:[{collectionId:'posts',allDescendants:true}],select:{fields:[{fieldPath:'__name__'}]},
+     orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:31};
+    if(cursor)query.startAt={values:[{referenceValue:cursor}],before:false};
+    const r=await fetch(base+'/mt_discussions/'+p+':runQuery',{method:'POST',
+     headers:{...opts(auth),'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:query})});
+    if(r.status===401||r.status===403)return denied();
+    if(!r.ok)return response(503,{error:'service_unavailable'});
+    const names=(await r.json()).map(x=>x.document?.name).filter(x=>parse(x));
+    return response(200,{threads:[...new Set(names.slice(0,30).map(parse))].map(key=>({key})),
+     cursor:names.length>30?names[29]:null});
+   }
+   if(q==='admin-posts'){
+    // The admin-only parent document lookup also covers old threads whose parent is not materialized.
+    const key=args.get('key');
+    if(!safePart(key))return response(400,{error:'invalid_question'});
+    const check=await fetch(base+'/mt_discussions/'+p+'/threads/'+encodeURIComponent(key),{headers:opts(auth)});
+    if(check.status===401||check.status===403)return denied();
+    if(check.status!==404&&!check.ok)return response(503,{error:'service_unavailable'});
+    const out=await page('mt_discussions/'+p+'/threads/'+encodeURIComponent(key)+'/posts',{orderBy:'createdAt desc'});
+    if(out instanceof Response)return out;
+    return response(200,{posts:(out.documents||[]).map(postData),cursor:out.nextPageToken||null});
+   }
+   const uid=claimedUid(auth);if(!uid)return denied();
+   const out=await page('mt_members/'+encodeURIComponent(uid)+'/mt_discussion_history/'+p+'/threads',{orderBy:'lastAt desc'});
+   if(out instanceof Response)return out;
+   return response(200,{threads:(out.documents||[]).map(d=>({key:d.name.split('/').pop(),lastAt:field(d,'lastAt')?.timestampValue||null})),cursor:out.nextPageToken||null});
+  }
   const collection='mt_discussions/'+p+'/threads/'+encodeURIComponent(q)+'/posts';
   if(method==='GET'){
    const r=await fetch(base+'/'+collection+'?pageSize=30&orderBy=createdAt%20desc',{headers:opts(auth)});
    if(r.status===401||r.status===403)return denied();
    if(!r.ok)return response(503,{error:'service_unavailable'});
    const posts=(await r.json()).documents||[];
-   return response(200,{posts:posts.map(d=>({id:d.name.split('/').pop(),name:plain(d,'name'),text:plain(d,'text'),createdAt:field(d,'createdAt')?.timestampValue||null}))});
+   return response(200,{posts:posts.map(postData)});
   }
   if(!/^application\/json(?:[;\s]|$)/i.test(request.headers.get('content-type')||''))return response(415,{error:'type'});
   const payload=await bodyBytes(request,4096).catch(()=>null);
@@ -61,10 +113,14 @@ export async function onRequest({request,env,params}){
   if(!o.ok)return o.status===401||o.status===403||o.status===404?denied():response(503,{error:'service_unavailable'});
   const name=plain(await o.json(),'username');if(!name)return denied();
   const id=crypto.randomUUID();
+  const thread=db+'/mt_discussions/'+p+'/threads/'+encodeURIComponent(q);
+  const history=db+'/mt_members/'+encodeURIComponent(uid)+'/mt_discussion_history/'+p+'/threads/'+encodeURIComponent(q);
+  const stamp=(path)=>({update:{name:path,fields:{lastPost:{stringValue:id}}},
+   updateTransforms:[{fieldPath:'lastAt',setToServerValue:'REQUEST_TIME'}]});
   const f=await fetch(base+':commit',{method:'POST',headers:{...opts(auth),'Content-Type':'application/json'},body:JSON.stringify({writes:[{
    update:{name:db+'/'+collection+'/'+id,fields:{uid:{stringValue:uid},name:{stringValue:name},text:{stringValue:value}}},
    currentDocument:{exists:false},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]
-  }]})});
+  },stamp(thread),stamp(history)]})});
   if(f.status===401||f.status===403)return denied();
   if(!f.ok)return response(503,{error:'service_unavailable'});
   return response(201,{id});
