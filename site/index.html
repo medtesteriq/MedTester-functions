@@ -1,0 +1,37 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MedTester | الاشتراكات</title><link rel="stylesheet" href="style.css"><script type="module" src="customer.js"></script></head><body>
+<header><a class="brand" href="./">Med<span>Tester</span></a><div class="nav"><a href="#access" id="account-link">حالة اشتراكي</a><a href="admin.html">الإدارة</a></div></header>
+<main>
+<div id="banner" class="banner" hidden>معاينة محلية: لا تستخدم بياناتك أو وصولاتك الحقيقية. لا يُرسل أي طلب للخادم.</div>
+<section id="specialties" aria-labelledby="specialties-title">
+<p class="eyebrow">الخطوة ١ من ٣</p><h1 id="specialties-title" tabindex="-1">اختار الاختصاص</h1>
+<p class="lead">اختار التطبيق اللي تريد تفعّله.</p>
+<div class="specialty-list">
+<button class="specialty-choice" data-app="family"><strong>طب الأسرة</strong><span>MedTester: Family Medicine</span><span class="arrow" aria-hidden="true">←</span></button>
+<button class="specialty-choice" data-app="oncology"><strong>الأورام</strong><span>MedTester: Oncology</span><span class="arrow" aria-hidden="true">←</span></button>
+</div></section>
+<section id="plans" hidden aria-labelledby="plans-title">
+<button class="link back" type="button" id="back-specialty">← تغيير الاختصاص</button>
+<p class="eyebrow">الخطوة ٢ من ٣ · <span id="specialty-name"></span></p>
+<h1 id="plans-title" tabindex="-1">اختار خطة اشتراكك</h1>
+<p class="lead">اختار المدة حتى تشوف تفاصيل التحويل وترفع الوصل.</p>
+<div id="cards" class="plans" aria-live="polite"></div>
+</section>
+<section id="checkout" hidden>
+<button class="link" type="button" id="back">← تغيير الخطة</button>
+<p class="eyebrow">الخطوة ٣ من ٣</p><h1 id="checkout-title" tabindex="-1">إكمال طلب التفعيل</h1><p class="lead" id="summary"></p>
+<div class="grid">
+<div class="card"><p class="eyebrow">٠١ / التحويل</p><h2>بيانات التحويل</h2><div id="transfer"></div><p class="muted">احتفظ بوصل التحويل حتى ترفعه بالخطوة التالية.</p></div>
+<form class="card" id="apply"><p class="eyebrow">٠٢ / الحساب والوصل</p><h2>طلب التفعيل</h2>
+<label>اسم المستخدم<input name="username" dir="auto" minlength="3" maxlength="32" placeholder="مثال: طالب_طب" required></label>
+<p class="hint">يظهر اسم المستخدم على طلبك. تسجيل الدخول يبقى بالإيميل.</p>
+<div id="credentials"><label>البريد الإلكتروني<input name="email" type="email" dir="ltr" autocomplete="email" maxlength="200" required></label>
+<label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password" minlength="8" maxlength="128" required></label></div>
+<label>صورة وصل التحويل<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<p class="hint">JPG أو PNG أو WebP. ارفع الوصل فقط ولا تضيف معلومات مو مطلوبة.</p>
+<button type="submit">إرسال طلب التفعيل</button><p id="submit-status" class="status" role="status"></p></form>
+</div>
+</section>
+<section class="card access" id="access" hidden><button class="link" type="button" id="account-back">← رجوع</button><div class="row"><div><h2 id="account-title" tabindex="-1">حالة اشتراكي</h2><p class="muted">تابع الموافقة ومدة التفعيل لكل تطبيق.</p></div><button class="outline" id="logout" hidden>تسجيل الخروج</button></div>
+<form id="login"><label>البريد الإلكتروني<input name="email" type="email" dir="ltr" autocomplete="email" required></label><label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password" required></label><div class="row"><button>تسجيل الدخول</button><button type="button" class="link" id="reset">نسيت كلمة المرور</button></div></form>
+<div id="account" aria-live="polite"></div><p id="login-status" class="status" role="status"></p></section>
+</main><footer>MedTester · منصة مستقلة للمراجعة الطبية</footer></body></html>
