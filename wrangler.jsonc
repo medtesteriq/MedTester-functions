@@ -1,0 +1,15 @@
+{
+  "name": "medtester-functions",
+  "main": "worker.js",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "medtester-v1"
+  }
+}
